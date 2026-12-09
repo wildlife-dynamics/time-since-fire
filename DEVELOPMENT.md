@@ -1,0 +1,57 @@
+# Development
+
+How the Time Since Fire workflow works inside, and how to compile, run and release it. For what it does and how to use it, see the [README](README.md).
+
+## How it works
+
+```
+set_workflow_details, set_gee_connection, set_time_range, set_groupers (by area name)
+load_spatial_features_group (file, URL or EarthRanger spatial feature group)
+split_groups → for each area:
+  ├─ export_fire_geotiff (metric = years_since_fire) → years_since_fire_<area>.tif → create_files_single_view
+  └─ create_time_since_fire_layer → BitmapLayer with legend
+       + create_polygon_layer_pydeck (outline) + set_base_maps
+       → draw_map → fit_map_to_data → persist_text → create_map_widget_single_view
+merge_widget_views, merge_file_views → gather_dashboard(widgets, files): one map and one GeoTIFF per area, Area filter
+```
+
+The burned-area tasks are in ecoscope.platform, `ecoscope/platform/tasks/analysis/_burned_area.py` ([wildlife-dynamics/ecoscope#979](https://github.com/wildlife-dynamics/ecoscope/pull/979)):
+
+- `data_period` cuts the time range to the months the collection covers: since no earlier than the first image, until no later than the end of the newest image's month. Years since fire are counted back from that `until`.
+- `years_since_fire_image`: each monthly `BurnDate` (day of year) becomes a timestamp, the latest per pixel is the last burn, and `(until − last burn) / 365.25 days` gives the years; pixels that never burned stay masked.
+- Classes are fixed (`YEARS_SINCE_CLASSES`), and their legend labels are built from the edges. Classes the period can't reach are left out of the legend; colours stay with their class.
+- `unburned_color` (`#RRGGBB`, `#RRGGBBAA` or `none`): never-burned pixels are drawn as their own layer under the fire classes, with the alpha byte as its opacity, plus a "No fire since <Mon YYYY>" legend entry. The form offers Light grey (`#D9D9D966`, 40%) and Transparent (`none`).
+- The map is an Earth Engine thumbnail (`getThumbURL`, EPSG:3857) embedded in a deck.gl `BitmapLayer`. The GeoTIFF is a separate `getDownloadURL` request, with never burned as -1 and -9999 and -inf (outside the area) rewritten to NaN.
+
+`fit_map_to_data` comes from `ecoscope-workflows-ext-custom`. The EarthRanger spatial feature group dropdown is resolved by ecoscope-server's `EarthRangerEnumResolver` (the `ecoscope:transform` override in `spec.yaml`), and needs [wildlife-dynamics/ecoscope#980](https://github.com/wildlife-dynamics/ecoscope/pull/980).
+
+The design spec and release plan for both fire workflows are in the [fire-frequency](https://github.com/wildlife-dynamics/fire-frequency) repo, under `docs/superpowers/`.
+
+## Local development
+
+Needs [pixi](https://pixi.sh). Until ecoscope#979 is released, point `ECOSCOPE_SRC` at an ecoscope checkout that has it; both scripts put it on `PYTHONPATH`.
+
+```bash
+ECOSCOPE_SRC=/path/to/ecoscope pixi run compile     # dev/recompile.sh --install
+ECOSCOPE_SRC=/path/to/ecoscope ./dev/run.sh         # run with param.yaml
+```
+
+`param.yaml` names the Earth Engine connection `ecoscope_poc`; the key comes from the environment:
+
+```bash
+export ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHENGINE__ECOSCOPE_POC__PRIVATE_KEY_FILE=/path/to/key.json
+```
+
+Results go to `/tmp/time-since-fire/output`, or `$OUT`. `sample_data/aois.gpkg` holds Mara / Serengeti and Loita Forest.
+
+## Releasing
+
+When ecoscope#979 is released, set `ecoscope-platform` in `spec.yaml` to that release, delete the `ECOSCOPE_SRC` note in `requirements`, recompile without `ECOSCOPE_SRC`, and rerun to check the same files appear.
+
+## Checked on real data
+
+Against real Earth Engine:
+
+- Nov 2000 – Dec 2025: Mara / Serengeti 50% no fire on record, median 1.5 years where burned; Loita Forest 94% no fire on record.
+- Until set to 9 Dec 2026: the period stops at the newest MODIS month and the legend reads "Years since fire, to Sep 2026".
+- 2010 – 2015: the legend stops at 5–10 and reads "No fire since Jan 2010".
