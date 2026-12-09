@@ -1,3 +1,6 @@
 .pixi/
 .DS_Store
 __pycache__/
+
+# Local area files
+sample_data/

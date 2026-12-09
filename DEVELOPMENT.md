@@ -42,7 +42,7 @@ pixi run compile     # dev/recompile.sh --install
 export ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHENGINE__ECOSCOPE_POC__PRIVATE_KEY_FILE=/path/to/key.json
 ```
 
-Results go to `/tmp/time-since-fire/output`, or `$OUT`. `sample_data/aois.gpkg` holds Mara / Serengeti and Loita Forest.
+Results go to `/tmp/time-since-fire/output`, or `$OUT`. `param.yaml` reads the areas from `sample_data/aois.gpkg`, which is kept out of git: put a GeoPackage there with a `name` column per area.
 
 ## Releasing
 
