@@ -1,0 +1,20 @@
+name: Time Since Fire
+
+author:
+  - name: ""
+    organization: ""
+    email: ""
+
+description: Years since each area last burned, counted back from the end of the period, from MODIS monthly burned area (MCD64A1), with a GeoTIFF export.
+
+theory: >-
+  The last burn date is the latest MODIS MCD64A1 burn date in the analysis period. Time since fire is the number of
+  years from that date to the end of the period, in fixed classes so areas and runs are comparable. Areas with no
+  burn in the period are shown as their own class, since their time since fire is longer than the record.
+
+output_comment: >-
+  MODIS burned area (500 m) misses many small or low-intensity fires, so areas with small, patchy fires can look unburned. Treat 'never burned' as 'no burn MODIS could detect'. This also means 'No fire since' can be wrong where only small fires occurred.
+  In the GeoTIFF, -1 means no fire on record and NaN means outside the area; exclude -1 before taking means or medians.
+
+citation:
+  - Giglio, L., Justice, C., Boschetti, L., Roy, D. (2021). MODIS/Terra+Aqua Burned Area Monthly L3 Global 500m SIN Grid V061. NASA EOSDIS Land Processes DAAC.
