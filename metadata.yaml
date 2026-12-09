@@ -8,9 +8,11 @@ author:
 description: Years since each area last burned, counted back from the end of the period, from MODIS monthly burned area (MCD64A1), with a GeoTIFF export.
 
 theory: >-
-  The last burn date is the latest MODIS MCD64A1 burn date in the analysis period. Time since fire is the number of
-  years from that date to the end of the period, in fixed classes so areas and runs are comparable. Areas with no
-  burn in the period are shown as their own class, since their time since fire is longer than the record.
+  For each 500 m pixel, the last burn is the most recent burn MODIS MCD64A1 detected there in the analysis period.
+  The map shows the years from that burn to the end of the period: "< 1" means it burned within the last year,
+  "2–5" that it last burned two to five years before. Only the most recent burn counts. Pixels with no burn in the
+  period are their own class ("No fire since"), since their time since fire is longer than the record. Classes are
+  fixed, so areas and runs are comparable.
 
 output_comment: >-
   MODIS burned area (500 m) misses many small or low-intensity fires, so areas with small, patchy fires can look unburned. Treat 'never burned' as 'no burn MODIS could detect'. This also means 'No fire since' can be wrong where only small fires occurred.

@@ -29,6 +29,15 @@ One set per area:
 | `years_since_fire_<area>.tif` | Years from the last burn to the end of the period. |
 | `result.json` | Dashboard description. |
 
+Reading the map:
+
+- A pixel is a 500 m square.
+- Each class is how long ago the pixel last burned, counted back to the date in the legend title ("Years since fire, to Sep 2026"): "< 1" = burned within the last year, "2–5" = last burned 2 to 5 years before, and so on.
+- Only the most recent burn counts: a pixel that burned every year until 2020 shows the same as one that burned once, in 2020.
+- MODIS gives the day of the burn, so GeoTIFF values are fractions of years (1.5 = a year and a half).
+- Light grey "No fire since Nov 2000" = no burn on record in the period. Its time since fire is longer than the record, so it has no number (`-1` in the GeoTIFF).
+- No burn MODIS could detect is not proof of no fire; small fires can be missed.
+
 GeoTIFF values:
 
 - `>= 0`: years since the last burn.
