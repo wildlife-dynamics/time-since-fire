@@ -20,6 +20,7 @@ fire_geotiff:
   scale: 500
 fire_layer:
   palette:
-    preset: "Spectral"
+    preset: "custom"
+    colors: ["#F21E08", "#F6CB0E", "#27F611", "#1026F7"]
   unburned_color: "#D9D9D966"
   opacity: 0.9
