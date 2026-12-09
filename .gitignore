@@ -4,3 +4,6 @@ __pycache__/
 
 # Local area files
 sample_data/
+
+# Snapshot diffs written by the workflow tests
+__diff_output__/
